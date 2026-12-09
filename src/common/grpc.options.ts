@@ -3,6 +3,7 @@ import { join } from 'path';
 
 export const PRODUCT_PACKAGE_NAME = 'product';
 export const PRODUCT_SERVICE_NAME = 'ProductService';
+export const CHAT_SERVICE_NAME = 'ChatService';
 export const GRPC_CLIENT_TOKEN = 'PRODUCT_GRPC_PACKAGE';
 
 export const grpcClientOptions: GrpcOptions = {

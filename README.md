@@ -1,6 +1,6 @@
 # ts-grpc-sample
 
-Exemplo prático de comunicação **gRPC** usando **NestJS** e **TypeScript**, demonstrando chamadas **Unary**, **Server Streaming** e tratamento de erros gRPC.
+Exemplo prático de comunicação **gRPC** usando **NestJS** e **TypeScript**, demonstrando chamadas **Unary**, **Server Streaming**, **Bidirectional Streaming** e tratamento de erros gRPC.
 
 ## Arquitetura
 
@@ -21,11 +21,12 @@ Cliente HTTP (curl / browser)
 
 ### RPCs implementados (`proto/product.proto`)
 
-| RPC | Tipo | Descrição |
-| --- | --- | --- |
-| `FindOne` | Unary | Busca um produto pelo `id` (retorna `NOT_FOUND` caso não exista). |
-| `CreateProduct` | Unary | Cria um novo produto e retorna o registro criado. |
-| `FindAll` | Server Streaming | Envia todos os produtos cadastrados em um fluxo (`stream Product`). |
+| RPC | Serviço | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `FindOne` | `ProductService` | Unary | Busca um produto pelo `id` (retorna `NOT_FOUND` caso não exista). |
+| `CreateProduct` | `ProductService` | Unary | Cria um novo produto e retorna o registro criado. |
+| `FindAll` | `ProductService` | Server Streaming | Envia todos os produtos cadastrados em um fluxo (`stream Product`). |
+| `Chat` | `ChatService` | Bidirectional Streaming | Cliente e servidor trocam mensagens continuamente (`stream ChatMessage`). |
 
 ## Estrutura do projeto
 
@@ -37,11 +38,13 @@ Cliente HTTP (curl / browser)
 │   ├── common/
 │   │   ├── grpc.options.ts              # Configuração gRPC compartilhada
 │   │   └── interfaces/
-│   │       └── product.interface.ts     # Interfaces TypeScript espelhando o .proto
+│   │       ├── product.interface.ts     # Interfaces do ProductService
+│   │       └── chat.interface.ts        # Interfaces do ChatService
 │   ├── server/
 │   │   ├── main.ts                      # Bootstrap do microsserviço gRPC
 │   │   ├── server.module.ts
 │   │   ├── product.controller.ts        # Handlers @GrpcMethod
+│   │   ├── chat.controller.ts           # Handler @GrpcStreamMethod (Bidirectional)
 │   │   └── product.service.ts           # Repositório em memória
 │   ├── client/
 │   │   ├── main.ts                      # Bootstrap do gateway HTTP

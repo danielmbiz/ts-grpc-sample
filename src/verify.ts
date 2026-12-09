@@ -1,12 +1,17 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { ClientGrpc, MicroserviceOptions } from '@nestjs/microservices';
-import { firstValueFrom, toArray } from 'rxjs';
+import { firstValueFrom, Subject, tap, toArray } from 'rxjs';
 import {
+  CHAT_SERVICE_NAME,
   GRPC_CLIENT_TOKEN,
   grpcClientOptions,
   PRODUCT_SERVICE_NAME,
 } from './common/grpc.options';
+import {
+  ChatMessage,
+  ChatServiceClient,
+} from './common/interfaces/chat.interface';
 import { ProductServiceClient } from './common/interfaces/product.interface';
 import { ServerModule } from './server/server.module';
 import { ClientModule } from './client/client.module';
@@ -25,6 +30,8 @@ async function runVerification() {
   const grpcClient = clientApp.get<ClientGrpc>(GRPC_CLIENT_TOKEN);
   const productService =
     grpcClient.getService<ProductServiceClient>(PRODUCT_SERVICE_NAME);
+  const chatService =
+    grpcClient.getService<ChatServiceClient>(CHAT_SERVICE_NAME);
 
   try {
     // 3. Test Unary call: FindOne
@@ -54,6 +61,34 @@ async function runVerification() {
         throw err;
       }
     }
+
+    // 7. Test Bidirectional Streaming: Chat
+    const outgoing$ = new Subject<ChatMessage>();
+    const incoming$ = chatService.chat(outgoing$.asObservable());
+
+    const repliesPromise = firstValueFrom(
+      incoming$.pipe(
+        tap((reply) =>
+          console.log(`[Client Chat] Received from ${reply.sender}: ${reply.text}`),
+        ),
+        toArray(),
+      ),
+    );
+
+    outgoing$.next({
+      sender: 'Alice',
+      text: 'Hello server!',
+      timestamp: new Date().toISOString(),
+    });
+    outgoing$.next({
+      sender: 'Alice',
+      text: 'How are you doing?',
+      timestamp: new Date().toISOString(),
+    });
+    outgoing$.complete();
+
+    const replies = await repliesPromise;
+    console.log(`[OK] Chat (bidirectional stream): ${replies.length} replies received`);
   } finally {
     await clientApp.close();
     await serverApp.close();

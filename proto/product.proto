@@ -4,13 +4,13 @@ package product;
 
 service ProductService {
   // Unary call: fetches a single product by ID
-  rpc FindOne (ProductById) returns (Product);
+  rpc FindOne(ProductById) returns (Product);
 
   // Unary call: creates a new product
-  rpc CreateProduct (CreateProductRequest) returns (Product);
+  rpc CreateProduct(CreateProductRequest) returns (Product);
 
   // Server Streaming call: streams each product one by one
-  rpc FindAll (Empty) returns (stream Product);
+  rpc FindAll(Empty) returns (stream Product);
 }
 
 message Empty {}
@@ -28,4 +28,15 @@ message Product {
   int32 id = 1;
   string name = 2;
   double price = 3;
+}
+
+service ChatService {
+  // Bidirectional Streaming call: client and server exchange messages over a single stream
+  rpc Chat(stream ChatMessage) returns (stream ChatMessage);
+}
+
+message ChatMessage {
+  string sender = 1;
+  string text = 2;
+  string timestamp = 3;
 }
